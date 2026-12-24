@@ -1,85 +1,102 @@
-# vmattraa.me: Design System
+# DESIGN.md : vmattraa.me
 
-Personal site for Vansh Mattraa. Dark **Neo-City neon** base with restrained
-**Y2K/OG** accents. Hand-built, dependency-free: system fonts, vanilla JS, no
-frameworks, no build server. One signature element: a live Mandelbrot set.
+## Overview
 
-## Taste direction (one, named)
+One primary direction, named per the taste contract: **bold / expressive**,
+executed as a *field atlas of the infinite Mandelbrot coastline*. The site is
+an explorer's survey of an unbounded, self-similar world: ideas, influences,
+media, and papers are four regions you reach by diving into the fractal. The
+Mandelbrot is not decoration; it is the map, and the zoom is the travel.
 
-**Neo-City terminal noir.** Deep blue-black grounds, electric neon accents that
-actually glow, monospace display type with wide tracking, chrome/metallic Y2K
-details used *sparingly* (2–3 elements max, so it reads intentional, not costume).
-Vibe: a late-night control panel for someone who builds things because they're fun.
+Palette concept: **bioluminescence in a deep sea**. The set interior is the
+dark landmass ("abyss"), the escaping exterior is water that lights up as it approaches the coast. At
+atlas scale the whole sea glows cool seafoam, and the warm gold emerges when
+you dive down to the coastline itself, so exploring is rewarded with warmth. Cool seafoam
+and warm ember are the two accents; neither is neon, neither is a single acid
+on black.
 
-## Anti-slop contract (reject these on sight)
+This is a statement surface, not an operational tool, so the bold/expressive
+direction is the right home. Everything else stays disciplined and quiet so the
+fractal and the type lead.
 
-- No framework blue, no glassmorphism-everywhere, no default-Typeface flatness.
-- No uniform drop shadow on every card; hierarchy comes from neon accent + spacing.
-- No generic eyebrow/title/description card stacking.
-- No bounce easing. Motion is smooth, purposeful, and reduced-motion aware.
-- Body text never under 16px. No cramped 12px gray filler paragraphs.
-- Neon is an accent *on dark*, never neon-on-neon soup. One hero effect per view.
+## Anti-slop rules (reject on sight)
 
-## Palette (tokens)
+Carried from the taste contract, made checkable against a screenshot:
 
-| Token        | Hex       | Use                                  |
-|--------------|-----------|--------------------------------------|
-| `--bg`       | `#0a0e17` | page ground (deep blue-black)        |
-| `--bg-2`     | `#0e1420` | gradient partner                     |
-| `--surface`  | `#121a29` | cards / panels                       |
-| `--surface-2`| `#182234` | raised / hover                       |
-| `--border`   | `#232f45` | hairline borders                     |
-| `--text`     | `#e7ebf3` | primary text (off-white)             |
-| `--muted`    | `#8a93a6` | secondary text                       |
-| `--cyan`     | `#00e5ff` | primary neon                         |
-| `--magenta`  | `#ff2e88` | secondary neon                       |
-| `--violet`   | `#a855f7` | tertiary neon                        |
-| `--lime`     | `#c6ff4e` | sparse highlight (use rarely)        |
+- No near-black ground with one bright acid accent. Ground is deep *petrol*
+  (a hue, not a void); accents are two (seafoam + ember), layered.
+- No cream + serif + terracotta house style. The serif here is Fraunces,
+  quirky and wonky, on a dark sea ground, not a cream editorial page.
+- No uniform 3/4-card rows. Region entries are an editorial ledger, not
+  identical rounded cards with matching shadows.
+- No template chrome: no letter-spaced ALL-CAPS eyebrows, no middle-dot meta
+  strings, no `//` kickers, no `→` on buttons, no monospace-as-decoration.
+- No glassmorphism, no cyan-to-purple gradients, no framework blue.
+- Hierarchy is carried by an oversized display face doing one job loudly;
+  body and labels stay quiet.
+- Motion is one orchestrated moment (the dive) plus small, purposeful hover
+  states. Nothing bounces for decoration. `prefers-reduced-motion` disables
+  the dive and the ambient drift.
 
-Glow: `text-shadow: 0 0 8px <c>66` · `box-shadow: 0 0 14px <c>40`.
+## Colors (tokens)
 
-## Type
+Deep-sea grounds, cool-to-warm accents. Every layer has a name.
 
-- **Display** (headings, nav, hero, labels): monospace stack
-  `"JetBrains Mono","SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace`.
-  Headings UPPERCASE, letter-spacing `.08–.14em`.
-- **Body**: `system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`, 16–18px, line-height 1.65.
-- **Scale**: 12 label · 14 meta · 16 body · 20 · 28 · 40 · 64 (hero, via `clamp`).
+| token         | hex       | role                                         |
+|---------------|-----------|----------------------------------------------|
+| `--abyss`     | `#040d14` | set interior, deepest ground, page footer    |
+| `--sea-900`   | `#07161f` | page ground                                  |
+| `--sea-800`   | `#0a1f2b` | raised surface, nav bar, page header band    |
+| `--sea-700`   | `#0f2c3d` | hover surface, ledger row hover              |
+| `--sea-600`   | `#17415a` | hairline borders, dividers                   |
+| `--foam`      | `#e2ece7` | primary text (soft ivory-seafoam)            |
+| `--foam-dim`  | `#9cb3b6` | secondary text                               |
+| `--foam-faint`| `#5e747c` | annotations, coordinates, tertiary           |
+| `--glow`      | `#3ad9c5` | luminous seafoam accent (the bioluminescence)|
+| `--glow-deep` | `#1c9c8d` | dimmed seafoam, links, focus ring            |
+| `--ember`     | `#e9b455` | warm gold accent (the coastline, lantern)    |
+| `--ember-soft`| `#f2cd7e` | gold highlight, hover on primary actions     |
 
-## Spacing
+Contrast note: `--foam` on `--sea-900` passes AA comfortably. `--ember` on
+`--sea-900` passes for large text; use it for accents and headings, not long
+body runs. `--glow` on `--sea-900` passes for large text and UI.
 
-4px base: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96. Section rhythm ~96px vertical.
+## Typography
 
-## Signature: Mandelbrot
+- **Display / signature:** `"Fraunces"`, with its soft, wonky old-style
+  character. Used oversized for the name, region titles, and the one loud
+  statement per page. Fallback `Georgia, "Times New Roman", serif`.
+- **Body / UI:** `"Figtree"`, a clean warm humanist sans. Carries reading
+  copy, labels, and controls. Fallback `system-ui, -apple-system, sans-serif`.
+- **Instrument readouts:** a system monospace stack, reserved *only* for true
+  coordinate / zoom-depth readouts (part of the survey-instrument conceit).
+  Never used as decorative small-caps labels.
 
-Live `<canvas>` in the hero rendering a seahorse-valley region, neon-mapped
-iteration colors, slow drift. Static frame under `prefers-reduced-motion`.
-This is the "cool math" centerpiece: it must paint on first load.
+Scale: display runs 40-96px fluid; body 16-18px; a strict step between sizes
+so hierarchy reads at a glance. One weight does one job.
 
-## Components
+## Geometry
 
-- **Nav**: sticky; monospace uppercase links; neon underline on hover/focus.
-- **Hero**: full-viewport; Mandelbrot canvas behind; name + tagline + CTA.
-- **Section**: `// label` monospace header + lede + content.
-- **Card**: surface bg, hairline border, neon left-accent on hover (not shadowed everywhere).
-- **Influence chip**: name + one line; cyan/magenta/violet accent rotates.
-- **Media tracker**: "now reading" bar (Defiance of the Fall · book 14 → 15 next).
-- **CTA / button**: neon outline, fills + glows on hover/focus.
+- Radius: `--r: 4px` (small, instrument-like). Not zero (avoids the
+  broadsheet tell), not pill-soft.
+- Spacing: 8px base scale (`--s1` 8, `--s2` 16, `--s3` 24, `--s4` 32, `--s6` 48,
+  `--s8` 64, `--s12` 96).
+- Borders: 1px `--sea-600` hairlines for dividers, used sparingly; 2px for a
+  deliberate emphasis edge.
+- The Mandelbrot canvas is full-bleed on the hub; region pages carry a small
+  rendered "specimen" of the region they were reached from.
 
 ## Motion
 
-- Transitions 150–250ms ease-out. Neon glow pulse on interactive hover.
-- Mandelbrot drifts slowly, or holds a static frame under reduced-motion.
-- Global `prefers-reduced-motion: reduce` disables drift + pulses.
+- **The dive:** the one orchestrated moment. Camera glides from the current
+  view into a region over ~2.2s on an ease-in-out curve, then the page
+  transition fires. Skippable by click. Disabled under reduced motion.
+- Ambient: the hero breathes with a very slow transform drift (disabled under
+  reduced motion). Static frame otherwise.
+- Hover / focus: 150-220ms color and translate shifts. No bounce easing.
 
-## Responsive
+## Content voice
 
-- Breakpoints: 375 (mobile) · 768 (tablet) · 1280 (desktop).
-- Nav stays a compact row; hero text scales via `clamp`; cards 1 → 2 → 3 columns.
-
-## Build (hybrid stack)
-
-Hand-built HTML/CSS/JS shell + lightweight content pipeline (`build.py` renders
-`content/*.md` + front-matter to static HTML). Generated HTML is committed and
-served via GitHub Pages (legacy, no build server). *Pipeline lands next iteration;
-this first pass is the hand-built shell.*
+Wonderstruck, personal, plain. The coastline conceit carries the quirk:
+"the coastline has no end, and neither does this." No corporate filler, no
+lorem, no invented stats. The regions keep Vansh's real entries.
