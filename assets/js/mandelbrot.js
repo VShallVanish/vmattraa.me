@@ -259,25 +259,27 @@
   }
 
   /* ============================================================
-     REGION PAGE SPECIMENS
+     REGION PAGE BACKGROUND : a still Mandelbrot behind the content
      ============================================================ */
-  function initSpecimens() {
-    var list = document.querySelectorAll(".specimen");
-    for (var i = 0; i < list.length; i++) {
-      (function (cv) {
-        var r = regionById(cv.getAttribute("data-region"));
-        if (!r) return;
-        var ctx = cv.getContext("2d", { alpha: false });
-        var W = cv.width, H = cv.height;
-        if (!W || !H) return;
-        renderTo(ctx, W, H, r.cx, r.cy, r.vh, maxIterFor(r.vh));
-      })(list[i]);
-    }
+  function initPageBackground() {
+    var canvas = document.getElementById("mandelbrot");
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d", { alpha: false });
+    function render() { paint(canvas, ctx, false); }
+    var timer;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(render, 160);
+    });
+    render();
   }
 
   function boot() {
-    initHub();
-    initSpecimens();
+    if (document.body.classList.contains("hub")) {
+      initHub();
+    } else {
+      initPageBackground();
+    }
   }
 
   if (document.readyState === "loading") {
