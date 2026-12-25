@@ -68,7 +68,8 @@
     return Math.max(110, Math.min(420, m));
   }
 
-  /* ---- core renderer (reusable ImageData per size) ---- */
+  /* ---- core renderer (reusable ImageData per size) ----
+     Imaginary axis points UP: +imag is at the top of the canvas. */
   var bufCache = {};
   function renderTo(ctx, W, H, cx, cy, vh, maxIter) {
     var key = W + "x" + H;
@@ -78,11 +79,11 @@
     var aspect = W / H;
     var viewW = vh * aspect;
     var x0 = cx - viewW / 2;
-    var y0 = cy - vh / 2;
     var LN2 = Math.LN2;
     var p = 0;
     for (var py = 0; py < H; py++) {
-      var ci = y0 + (py / H) * vh;
+      /* py 0 = top = high imaginary; py H-1 = bottom = low imaginary */
+      var ci = cy + vh / 2 - (py / H) * vh;
       for (var px = 0; px < W; px++) {
         var cr = x0 + (px / W) * viewW;
         var zr = 0, zi = 0, zr2 = 0, zi2 = 0, iter = 0;
@@ -145,6 +146,9 @@
   function easeInOutCubic(p) {
     return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
   }
+  /* ease-out: fast start, gentle landing — used for the zoom so the frame
+     focuses on the target region instead of sitting on the whole map */
+  function easeOutCubic(p) { return 1 - Math.pow(1 - p, 3); }
 
   function fmt(x) { return (x < 0 ? "\u2212" : "+") + Math.abs(x).toFixed(4); }
   function fmtZoom(z) { return (z < 10 ? z.toFixed(1) : String(Math.round(z))) + "\u00d7"; }
@@ -172,47 +176,52 @@
         var r = regionById(pins[i].getAttribute("data-region"));
         if (!r) continue;
         var px = (r.cx - cam.cx) / viewW + 0.5;
+        /* matches the render: +imag up, so high cy sits near the top */
         var py = 0.5 - (r.cy - cam.cy) / cam.vh;
         pins[i].style.left = (px * 100) + "%";
         pins[i].style.top = (py * 100) + "%";
       }
     }
 
-    /* ---- the dive ---- */
-    var diving = false, diveRaf = 0;
+    /* ---- the dive ----
+       Idle -> diving -> navigating. A click while diving redirects from the
+       current camera; a click while navigating is ignored. No pointerdown
+       "skip", so rapid clicks cannot fire a competing navigation. */
+    var diveState = "idle";
+    var diveRaf = 0;
     function dive(target, href) {
       if (REDUCED) { window.location.href = href; return; }
-      if (diving) return;
-      diving = true;
+      if (diveState === "navigating") return;
+      diveState = "diving";
       document.body.classList.add("diving");
       var start = { cx: cam.cx, cy: cam.cy, vh: cam.vh };
       var zf = Math.max(start.vh / target.vh, 1);
       var dur = Math.max(1500, Math.min(3200, 1400 + 520 * Math.log10(zf)));
       var t0 = performance.now();
+      cancelAnimationFrame(diveRaf);
 
       function land() {
-        if (!diving) return;
-        diving = false;
+        if (diveState !== "diving") return;
+        diveState = "navigating";
         cancelAnimationFrame(diveRaf);
-        document.removeEventListener("pointerdown", onSkip);
+        document.body.classList.remove("diving");
         cam.cx = target.cx; cam.cy = target.cy; cam.vh = target.vh;
         paint(canvas, ctx, false);
         updateReadout();
-        window.setTimeout(function () { window.location.href = href; }, 200);
+        window.location.href = href;
       }
-      function onSkip() { land(); }
       function frame(now) {
-        if (!diving) return;
+        if (diveState !== "diving") return;
         var pr = Math.min((now - t0) / dur, 1);
-        var e = easeInOutCubic(pr);
+        var e = easeInOutCubic(pr);               /* position: smooth pan across the map */
+        var ez = pr * pr * pr;                    /* zoom late: stay wide, then focus into the destination */
         cam.cx = start.cx + (target.cx - start.cx) * e;
         cam.cy = start.cy + (target.cy - start.cy) * e;
-        cam.vh = start.vh * Math.pow(target.vh / start.vh, e);
+        cam.vh = start.vh * Math.pow(target.vh / start.vh, ez);
         paint(canvas, ctx, true);
         updateReadout();
         if (pr < 1) { diveRaf = requestAnimationFrame(frame); } else { land(); }
       }
-      document.addEventListener("pointerdown", onSkip);
       diveRaf = requestAnimationFrame(frame);
     }
 
@@ -249,7 +258,7 @@
     window.addEventListener("resize", function () {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(function () {
-        if (!diving) { paint(canvas, ctx, false); positionPins(); updateReadout(); }
+        if (diveState === "idle") { paint(canvas, ctx, false); positionPins(); updateReadout(); }
       }, 160);
     });
 
@@ -259,19 +268,27 @@
   }
 
   /* ============================================================
-     REGION PAGE BACKGROUND : a still Mandelbrot behind the content
+     REGION PAGE BACKGROUND : the full Mandelbrot plate behind the content
      ============================================================ */
   function initPageBackground() {
     var canvas = document.getElementById("mandelbrot");
     if (!canvas) return;
     var ctx = canvas.getContext("2d", { alpha: false });
-    function render() { paint(canvas, ctx, false); }
+    function render() {
+      /* always paint the whole set from a fresh home view, computed with the
+         current viewport — never a camera baked in before layout existed */
+      var hc = homeView();
+      if (!isFinite(hc.vh) || hc.vh <= 0) hc = { cx: -0.6, cy: 0, vh: 2.6 };
+      cam.cx = hc.cx; cam.cy = hc.cy; cam.vh = hc.vh;
+      paint(canvas, ctx, false);
+    }
     var timer;
     window.addEventListener("resize", function () {
       window.clearTimeout(timer);
       timer = window.setTimeout(render, 160);
     });
-    render();
+    requestAnimationFrame(render);
+    setTimeout(render, 120);
   }
 
   function boot() {
